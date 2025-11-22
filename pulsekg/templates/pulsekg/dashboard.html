@@ -1,0 +1,188 @@
+{% extends 'kg_base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container">
+<div class="row mb-4">
+    <div class="col">
+        <h1><i class="fas fa-tachometer-alt me-2"></i>Dashboard - {{ person_name }}</h1>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ skills|length }}</h4>
+                        <p class="mb-0">Skills</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-cogs fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ projects|length }}</h4>
+                        <p class="mb-0">Projects</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-tasks fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ repositories|length }}</h4>
+                        <p class="mb-0">Repositories</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-code-branch fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ publications|length }}</h4>
+                        <p class="mb-0">Publications</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-file-alt fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Skills Section -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-cogs me-2"></i>Skills</h5>
+                <a href="{% url 'manage_skills' %}" class="btn btn-sm btn-primary">Edit</a>
+            </div>
+            <div class="card-body">
+                {% if skills %}
+                    {% for skill in skills %}
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span>{{ skill.skill_name }}</span>
+                            <span class="badge bg-primary">level {{ skill.level }}</span>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No skills available yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Projects Section -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-tasks me-2"></i>Projects</h5>
+                <a href="{% url 'manage_projects' %}" class="btn btn-sm btn-success">Edit</a>
+            </div>
+            <div class="card-body">
+                {% if projects %}
+                    {% for project in projects %}
+                        <div class="mb-3">
+                            <h6 class="mb-1">{{ project.name }}</h6>
+                            {% if project.description %}
+                                <p class="text-muted small mb-0">{{ project.description|truncatewords:10 }}</p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No projects yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Repositories and Publications -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-code-branch me-2"></i>Repositories</h5>
+                <a href="{% url 'manage_repos' %}" class="btn btn-sm btn-info">Edit</a>
+            </div>
+            <div class="card-body">
+                {% if repositories %}
+                    {% for repo in repositories %}
+                        <div class="mb-3">
+                            <h6 class="mb-1">
+                                {% if repo.url %}
+                                    <a href="{{ repo.url }}" target="_blank">{{ repo.name }}</a>
+                                {% else %}
+                                    {{ repo.name }}
+                                {% endif %}
+                            </h6>
+                            {% if repo.description %}
+                                <p class="text-muted small mb-0">{{ repo.description|truncatewords:10 }}</p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No repositories yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-file-alt me-2"></i>Publications</h5>
+                <a href="{% url 'manage_publications' %}" class="btn btn-sm btn-warning">Edit</a>
+            </div>
+            <div class="card-body">
+                {% if publications %}
+                    {% for pub in publications %}
+                        <div class="mb-3">
+                            <h6 class="mb-1">
+                                {% if pub.url %}
+                                    <a href="{{ pub.url }}" target="_blank">{{ pub.name }}</a>
+                                {% else %}
+                                    {{ pub.name }}
+                                {% endif %}
+                            </h6>
+                            {% if pub.outlet %}
+                                <p class="text-muted small mb-1">{{ pub.outlet }}</p>
+                            {% endif %}
+                            {% if pub.abstract %}
+                                <p class="text-muted small mb-0">{{ pub.abstract|truncatewords:15 }}</p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No publications available yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}

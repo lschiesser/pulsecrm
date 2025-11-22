@@ -1,0 +1,27 @@
+{% extends 'kg_base.html' %}
+
+{% load bootstrap %}
+
+{% block title %}Skills{%endblock%}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-5">
+        <h2 class="fw-bold">Confirm skills</h2>
+    </div>
+    <div class="row">
+        <h3>{{ title }}</h3>
+        <p>{{ abstract }}</p>
+        <p>Persons: {{personen|join:", "}}</p>
+    </div>
+    <div class="row d-flex justify-content-center">
+        <div>
+            <form method="post">
+                {% csrf_token %}
+                {{ form|bootstrap}}
+                <div class="mt-3"><button class="btn btn-primary shadow d-block w-100" type="submit">Submit</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

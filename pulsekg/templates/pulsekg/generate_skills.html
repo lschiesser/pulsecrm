@@ -1,0 +1,27 @@
+{% extends 'kg_base.html' %}
+
+{% load bootstrap %}
+
+{% block title %}New skills{%endblock%}
+
+{% block head %}
+{{ form.media.css }}
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-5">
+        <h2 class="fw-bold">Node for {% if article_type == "pub" %}publication{% elif article_type == "project"%}project{%elif article_type == "subproject" %}Subproject{% else %}Repository{%endif%} create</h2>
+    </div>
+    <div class="row d-flex justify-content-center">
+        <div class="col-md-8">
+            <form method="post">
+                {% csrf_token %}
+                {{ form|bootstrap}}
+                <div class="mt-3"><button class="btn btn-primary shadow d-block w-100" type="submit">Submit</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+{{ form.media.js }}
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}user{% endblock %}
+
+{% block content %}
+<section class="container">
+    <div class="row">
+    <div class="col-lg-8"><h1>user</h1></div>
+    <div class="col-lg-4 text-end"><a href="{% url 'user_create' %}" role="button" class="btn btn-primary">New user</a></div>
+    </div>
+    <div class="row gy-4 row-cols-2 row-cols-md-4 mt-4">
+        {% for user in user_list %}
+        <div class="col">
+            <div class="row">
+                <div class="col-lg-6">
+                    <h5 class="fw-bold text-muted card-title mb-0"><strong>{{user}}</strong></h5>
+                    {% if user.is_staff %}
+                        <p class="text-success card-text mb-2">Admin</p>
+                    {% else %}
+                        <p class="text-muted card-text mb-2">user</p>
+                    {% endif %}
+                    {% if user.is_active %}
+                        <p class="text-success card-text mb-2">Active</p>
+                    {% else %}
+                        <p class="text-danger card-text mb-2">Inactive</p>
+                    {% endif %}
+                </div>
+                <div class="col-lg-6 my-auto">
+                    <a href="{% url 'user_detail' pk=user.id %}" role="button" class="btn btn-sm btn-outline-secondary">View</a>
+                    <a href="{% url 'user_edit' pk=user.id %}" role="button" class="btn btn-sm btn-outline-secondary mt-2">Edit</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

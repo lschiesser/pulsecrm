@@ -1,0 +1,129 @@
+{% extends 'kg_base.html' %}
+
+{% block title %}Manage Projects - {{ person_name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-plus me-2"></i>Join an existing project</h5>
+            </div>
+            <div class="card-body">
+                {% if available_projects_count > 0 %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="{{ form.project.id_for_label }}" class="form-label">Select project</label>
+                            {{ form.project }}
+                            <small class="form-text text-muted">Choose {{ available_projects_count }} project{{ available_projects_count|pluralize:"en" }}.</small>
+                        </div>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-plus me-2"></i>Join project
+                        </button>
+                    </form>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        You are already connected to all available projects or there are no projects in the system yet.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Add a card for creating new projects (admin function) -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Is a project missing?</h6>
+            </div>
+            <div class="card-body">
+                <p class="small text-muted mb-2">
+                    Projects must be created separately before you can join them. 
+                    Contact an administrator to create new projects in the system.
+                </p>
+                <small class="text-muted">
+                    <strong>A notice:</strong> This ensures project consistency and avoids duplicate project entries.
+                </small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-tasks me-2"></i>Your projects</h5>
+            </div>
+            <div class="card-body">
+                {% if projects %}
+                    {% for project in projects %}
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h6 class="card-title">{{ project.name }}</h6>
+                                        {% if project.description %}
+                                            <p class="card-text text-muted">{{ project.description }}</p>
+                                        {% endif %}
+                                        {% if project.aliases %}
+                                            <div class="mt-2">
+                                                {% for alias in project.aliases %}
+                                                    <span class="badge bg-secondary me-1">{{ alias }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-danger remove-project" 
+                                            data-project-name="{{ project.name }}"
+                                            title="Leave this project">
+                                        <i class="fas fa-sign-out-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        You haven't joined a project yet. Select a project in the form on the left to get started.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to the dashboard
+    </a>
+</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    $('.remove-project').click(function() {
+        if (confirm('Are you sure you want to leave this project?')) {
+            var projectName = $(this).data('project-name');
+            var button = $(this);
+            
+            $.post('{% url "remove_project" %}', {
+                'project_name': projectName,
+                'csrfmiddlewaretoken': $('[name=csrfmiddlewaretoken]').val()
+            }, function(data) {
+                if (data.success) {
+                    button.closest('.card').fadeOut(function() {
+                        // Refresh the page to update the available projects dropdown
+                        window.location.reload();
+                    });
+                } else {
+                    alert('Error leaving project: ' + data.error);
+                }
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,214 @@
+{% extends 'kg_base.html' %}
+
+{% block title %}Manage Skills - {{ person_name }}{% endblock %}
+{% load bootstrap %}
+
+{% block header %}
+<style>
+    .skill-card {
+        transition: border-color 0.3s ease;
+    }
+</style>
+{{ form.media.css }}
+{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-link me-2"></i>Connect to existing skill</h5>
+            </div>
+            <div class="card-body">
+                {% if available_projects_count > 0 %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="{{ form.project.id_for_label }}" class="form-label">Select skill</label>
+                            {{ form.skill|bootstrap }}
+                            <small class="form-text text-muted">Available skills: {{ available_projects_count }}</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="{{ form.level.id_for_label}}">level</label>
+                            {{ form.level }}
+                        </div>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-plus me-2"></i>Add skill
+                        </button>
+                    </form>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        You are already connected to all available skills.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-plus me-2"></i>Create new skill</h5>
+            </div>
+            <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="{{ new_form.skill_name.id_for_label }}" class="form-label">Skill</label>
+                            {{ new_form.skill_name }}
+                        </div>
+                        <div class="mb-3">
+                            <label for="{{ new_form.skill_name.id_for_label }}">level</label>
+                            {{ new_form.level}}
+                        </div>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-plus me-2"></i>Add new skill
+                        </button>
+                    </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-cogs me-2"></i>Your skills</h5>
+            </div>
+            <div class="card-body">
+                {% if skills %}
+                    <div class="row">
+                        {% for skill in skills %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card skill-card" data-skill-name="{{ skill.skill_name }}">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div class="flex-grow-1">
+                                                <h6 class="mb-2">{{ skill.skill_name }}</h6>
+                                                <div class="d-flex align-items-center mb-2">
+                                                    <label class="form-label me-2 mb-0 small">Level:</label>
+                                                    <select class="form-control form-control-sm skill-level-select" 
+                                                            style="width: 150px;"
+                                                            data-skill-name="{{ skill.skill_name }}"
+                                                            data-original-level="{{ skill.level }}">
+                                                        <option value= {% if skill.level == None %}selected{% endif %}>---</option>
+                                                        <option value="1" {% if skill.level == 1 %}selected{% endif %}>Basics</option>
+                                                        <option value="2" {% if skill.level == 2 %}selected{% endif %}>To know</option>
+                                                        <option value="3" {% if skill.level == 3 %}selected{% endif %}>expert</option>
+                                                    </select>
+                                                    <button class="btn btn-sm btn-outline-success ms-2 update-skill-btn" 
+                                                            data-skill-name="{{ skill.skill_name }}" 
+                                                            style="display: none;">
+                                                        <i class="fas fa-check"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-secondary ms-1 cancel-skill-btn" 
+                                                            data-skill-name="{{ skill.skill_name }}" 
+                                                            style="display: none;">
+                                                        <i class="fas fa-times"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <button class="btn btn-sm btn-outline-danger remove-skill ms-2" 
+                                                    data-skill-name="{{ skill.skill_name }}"
+                                                    title="Remove skill">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">No skills have been added yet. Add your first skill using the form on the left.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to the dashboard
+    </a>
+</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ form.media.js }}
+<script>
+    $(document).ready(function () {
+        $('.skill-level-select').on('change', function () {
+            var skillName = $(this).data('skill-name');
+            var originalLevel = $(this).data('original-level');
+            var currentLevel = $(this).val();
+            var updateBtn = $('.update-skill-btn[data-skill-name="' + skillName + '"]');
+            var cancelBtn = $('.cancel-skill-btn[data-skill-name="' + skillName + '"]');
+
+            if (currentLevel != originalLevel) {
+                updateBtn.show();
+                cancelBtn.show();
+            } else {
+                updateBtn.hide();
+                cancelBtn.hide();
+            }
+        });
+
+        // Handle update skill level
+        $('.update-skill-btn').click(function () {
+            var skillName = $(this).data('skill-name');
+            var newLevel = $('.skill-level-select[data-skill-name="' + skillName + '"]').val();
+            var button = $(this);
+
+            $.post('{% url "update_skill_level" %}', {
+                'skill_name': skillName,
+                'level': newLevel,
+                'csrfmiddlewaretoken': $('[name=csrfmiddlewaretoken]').val()
+            }, function (data) {
+                if (data.success) {
+                    // Show success feedback
+                    button.hide();
+                $('.cancel-skill-btn[data-skill-name="' + skillName + '"]').hide();
+                    var card = $('.skill-card[data-skill-name="' + skillName + '"]');
+                    card.addClass('border border-success');
+                    setTimeout(function () {
+                        card.removeClass('border border-success');
+                    }, 2000);
+                } else {
+                    alert('Error updating skill level: ' + data.error);
+                }
+            });
+        });
+
+        // Handle cancel skill level update
+        $('.cancel-skill-btn').click(function () {
+            var skillName = $(this).data('skill-name');
+            var originalLevel = $('.skill-level-select[data-skill-name="' + skillName + '"]').data('original-level');
+
+            // Reset to original level
+            $('.skill-level-select[data-skill-name="' + skillName + '"]').val(originalLevel);
+
+            // Hide update/cancel buttons
+            $(this).hide();
+            $('.update-skill-btn[data-skill-name="' + skillName + '"]').hide();
+        });
+        $('.remove-skill').click(function() {
+            if (confirm('Are you sure you want to remove this skill?')) {
+                var skillName = $(this).data('skill-name');
+                var button = $(this);
+                
+                $.post('{% url "remove_skill" %}', {
+                    'skill_name': skillName,
+                    'csrfmiddlewaretoken': $('[name=csrfmiddlewaretoken]').val()
+                }, function(data) {
+                    if (data.success) {
+                        button.closest('.col-md-6').fadeOut();
+                    } else {
+                        alert('Error removing skill: ' + data.error);
+                    }
+                });
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}VCard Scanner{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <h2>Upload business card</h2>
+  <div class="row">
+    <form method="post" class="col-md-8" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="file" name="card_image" class="form-control" required>
+      <button type="submit" class="btn btn-primary mt-3">Upload</button>
+    </form>
+  </div>
+</div>
+{% if error %}<p style="color:red;">{{ error }}</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends 'kg_base.html' %}
+{% load static %}
+
+{% block title %}GraphChat{%endblock%}
+
+{% block header %}
+<link rel="stylesheet" href="{% static 'css/chat.css' %}">
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/js-cookie@3.0.5/dist/js.cookie.min.js"></script>
+{% endblock %}
+
+{% block all %}
+<div id="chat-container" class="mt-4">
+    <div class="row mb-4 mb-lg-5">
+        <div class="col-md-8 col-xl-6 text-center mx-auto">
+            <h2 class="fw-bold text-success mb-2">Graph Chat</p>
+        </div>
+    </div>
+    <main id="chat-messages" class="p-3 d-flex flex-column gap-3">
+        <div class="d-flex justify-content-start bot-message">
+            <div class="message-bubble rounded p-3">
+                <p class="mb-0">Hi! How can I help you?</p>
+            </div>
+        </div>
+    </main>
+    <div id="typing-indicator" class="p-3 d-none">
+        <div class="d-flex justify-content-start bot-message">
+            <div class="message-bubble p-3 rounded d-flex align-items-center gap-2">
+                <div class="spinner-grow spinner-grow-sm text-info" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <div class="spinner-grow spinner-grow-sm text-info" style="animation-delay: 0.2s;" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <div class="spinner-grow spinner-grow-sm text-info" style="animation-delay: 0.4s;" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="p-3">
+        <form id="chat-form" class="d-flex gap-2">
+            {% csrf_token %}
+            <textarea id="message-input" placeholder="Ask a question..."
+            autocomplete="off" class="form-control border-secondary"></textarea>
+            <button type="submit" class="btn btn-secondary btn-lg">
+                <i class="fa fa-paper-plane"></i>
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const chatForm = document.getElementById('chat-form');
+        const messageInput = document.getElementById('message-input');
+        const chatMessages = document.getElementById('chat-messages');
+        const typingIndicator = document.getElementById('typing-indicator');
+
+        const chatHistory = []; // To store the last 5 messages
+
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const question = messageInput.value.trim();
+            if (!question) return;
+
+            addMessage(question, 'user');
+            chatHistory.push({ role: 'user', content: question });
+            messageInput.value = '';
+            typingIndicator.classList.remove('d-none');
+
+            try {
+                const historyToSend = chatHistory.slice(-10);
+                const response = await fetch('', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': Cookies.get('csrftoken'),
+                    },
+                    body: JSON.stringify({
+                        question: question,
+                        history: historyToSend,
+                    }),
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Something went wrong');
+                }
+                const data = await response.json();
+                addBotMessage(data.answer, data.intermediate_steps);
+                chatHistory.push({ role: 'assistant', content: data.answer });
+            } catch (error) {
+                console.error('Error:', error);
+                addBotMessage(`Sorry, something went wrong: ${error.message}`, []);
+            } finally {
+                typingIndicator.classList.add('d-none');
+            }
+        });
+
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add("d-flex");
+            if (sender == "user") {
+                messageDiv.classList.add('justify-content-end', 'user-message');
+            } else {
+                messageDiv.classList.add('justify-content-start', 'bot-message');
+            }
+            const bubbleDiv = document.createElement('div');
+            bubbleDiv.classList.add('message-bubble', 'p-3', 'rounded');
+            bubbleDiv.textContent = text;
+            messageDiv.appendChild(bubbleDiv);
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        }
+        
+        function addBotMessage(text, steps) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'd-flex justify-content-start bot-message';
+            const bubbleDiv = document.createElement('div');
+            bubbleDiv.className = 'message-bubble p-3 rounded';
+            bubbleDiv.innerHTML = marked.parse(text);
+
+            if (steps && steps.length > 0) {
+                const details = document.createElement('details');
+                details.className = 'mt-3';
+                const summary = document.createElement('summary');
+                summary.className = 'd-flex align-items-center text-success fw-semibold small cursor-pointer';
+                summary.innerHTML = `<i class="fas fa-chevron-right details-arrow me-2"></i> View Agent Steps (${steps.length})`;
+                details.appendChild(summary);
+
+                const stepsContainer = document.createElement('div');
+                stepsContainer.className = 'mt-2 space-y-2';
+                steps.forEach((step, index) => {
+                    const stepDiv = document.createElement('div');
+                    const stepTitle = document.createElement('p');
+                    stepTitle.className = "cypher-title fw-bold mb-1";
+                    stepTitle.textContent = `Step ${index + 1}: Cypher Query`;
+                    const queryPre = document.createElement('pre');
+                    queryPre.className = 'cypher-query';
+                    queryPre.textContent = step.query;
+                    const resultTitle = document.createElement("p");
+                    resultTitle.className = "fs-6 fw-bold mb-1";
+                    resultTitle.textContent = `Step ${index + 1}: Query Result`;
+                    const resultPre = document.createElement("pre");
+                    resultPre.className = "cypher-query";
+                    resultPre.textContent = step.observation;
+                    stepDiv.appendChild(stepTitle);
+                    stepDiv.appendChild(queryPre);
+                    stepDiv.appendChild(resultTitle);
+                    stepDiv.appendChild(resultPre);
+                    stepsContainer.appendChild(stepDiv);
+                });
+                details.appendChild(stepsContainer);
+                bubbleDiv.appendChild(details);
+            }
+            messageDiv.appendChild(bubbleDiv);
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        }
+        function scrollToBottom() {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    });
+    
+</script>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends 'kg_base.html' %}
+
+{% block title %}Manage Publications - {{ person_name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-plus me-2"></i>Join an existing publication</h5>
+            </div>
+            <div class="card-body">
+                {% if available_projects_count > 0 %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="{{ form.project.id_for_label }}" class="form-label">Select publication</label>
+                            {{ form.project }}
+                            <small class="form-text text-muted">Choose {{ available_projects_count }} publication{{ available_projects_count|pluralize:"en" }}.</small>
+                        </div>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-plus me-2"></i>Join publication
+                        </button>
+                    </form>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        You are already connected to all available publications or there are no publications in the system yet.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Add a card for creating new projects (admin function) -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Is a publication missing?</h6>
+            </div>
+            <div class="card-body">
+                <p class="small text-muted mb-2">
+                    You can create a new publication here
+                </p>
+                <a href="{% url 'generate_skills' article_type='pub' %}" role="btn" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-plus"></i> Create publication
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-file-alt me-2"></i>Your publications</h5>
+            </div>
+            <div class="card-body">
+                {% if publications %}
+                    {% for pub in publications %}
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h6 class="card-title">
+                                            {% if pub.url %}
+                                                <a href="{{ pub.url }}" target="_blank">{{ pub.name }} <i class="fas fa-external-link-alt"></i></a>
+                                            {% else %}
+                                                {{ pub.name }}
+                                            {% endif %}
+                                        </h6>
+                                        {% if pub.outlet %}
+                                            <p class="text-primary mb-2"><strong>{{ pub.outlet }}</strong></p>
+                                        {% endif %}
+                                        {% if pub.abstract %}
+                                            <p class="card-text text-muted">{{ pub.abstract|truncatewords:100 }}</p>
+                                        {% endif %}
+                                        {% if pub.url %}
+                                            <small class="text-muted"><a href="{{pub.url}}">{{ pub.url }}</a></small>
+                                        {% endif %}
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-danger remove-publication" 
+                                            data-pub-name="{{ pub.name }}">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">There are no publications added yet. Add your first publication using the form on the left.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to the dashboard
+    </a>
+</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    $('.remove-publication').click(function() {
+        if (confirm('Are you sure you want to remove this publication?')) {
+            var pubName = $(this).data('pub-name');
+            var button = $(this);
+            
+            $.post('{% url "remove_publication" %}', {
+                'pub_name': pubName,
+                'csrfmiddlewaretoken': $('[name=csrfmiddlewaretoken]').val()
+            }, function(data) {
+                if (data.success) {
+                    button.closest('.card').fadeOut();
+                } else {
+                    alert('Error removing publication: ' + data.error);
+                }
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

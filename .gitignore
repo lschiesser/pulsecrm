@@ -1,0 +1,13 @@
+phenv/
+*.bsdesign
+*.sqlite3
+*.pyc
+migrations/
+export/
+.env
+*.DS_Store
+media/
+.env.prod
+backup/
+scripts/
+.venv/

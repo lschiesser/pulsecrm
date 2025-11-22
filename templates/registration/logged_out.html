@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block title %}Logged out{% endblock %}
+
+{% block content %}
+<section class="container text-center">
+    <h1>You have successfully logged out!</h1>
+    <a href="{% url 'login' %}" role="button" class="btn btn-primary">Log in here</a>
+</section> 
+{% endblock %}

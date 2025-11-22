@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% load bootstrap %}
+
+{% block header %}
+{{form.media}}
+{% endblock %}
+
+{% block title %}Create company{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-5">
+        <div class="col-md-8 col-xl-6 text-center mx-auto">
+            <h2 class="fw-bold">Create company</h2>
+            <p class="text-muted">Please ensure that the associated industries have been created before creating the company.</p>
+        </div>
+    </div>
+    <div class="row d-flex justify-content-center">
+        <div class="col-md-6 col-xl-4">
+            <form method="post">
+                {% csrf_token %}
+                {{ form|bootstrap }}
+                <div class="mt-3"><button class="btn btn-primary shadow d-block w-100" type="submit">Submit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    const el = document.getElementById("id_name");
+    el.addEventListener("input", (event) => {
+        if (event.target.value.length > 3) {
+            fetch(`/get_unternehmen/?name=${event.target.value}`, {
+                method: 'GET',
+                credentials: 'include', // Include cookies for authentication
+            }).then(response => {
+                if (response.ok) {
+                    return response.json(); // Assuming the response is JSON
+                } else if (response.status === 403) {
+                    console.error('Permission denied or user not logged in.');
+                } else {
+                    throw new Error('Something went wrong.');
+                }
+            })
+                .then(data => {
+                    console.log(data);
+                    const parent = el.parentElement;
+                    while (parent.lastChild) {
+                        if (parent.lastChild.nodeType === Node.ELEMENT_NODE && parent.lastChild.nodeName === 'DIV') {
+                            parent.removeChild(parent.lastChild);
+                        } else {
+                            break;
+                        }
+                    }
+                    if (data.data.length > 0){
+                        var wrapper = document.createElement('div');
+                        wrapper.classList.add("mt-3");
+                        var warning = document.createElement('p');
+                        warning.innerText = "Ähnliche Unternehmen:";
+                        wrapper.appendChild(warning);
+                        const list = document.createElement("ul");
+                        data.data.forEach(element => {
+                            var child = document.createElement('a');
+                            child.href = element.url;
+                            child.innerText = element.name;
+                            var li = document.createElement('li');
+                            li.appendChild(child);
+                            list.appendChild(li); 
+                        });
+                        wrapper.appendChild(list);
+                        parent.appendChild(wrapper);
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+        };
+    });
+</script>
+{% endblock %}

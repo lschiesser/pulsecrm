@@ -1,0 +1,368 @@
+
+{% extends 'kg_base.html' %}
+{% load static %}
+{% block title %}People Graph{% endblock %}
+{% block header%}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<link rel="stylesheet" href="{% static 'css/graph.css' %}">
+{%endblock%}
+{% block all %}
+    <div class="kg-container">
+        <div class="kg-header">
+            <h1>Knowledge Graph Visualization</h1>
+            <div class="controls">
+                <div class="control-group">
+                    <label>Zoom:</label>
+                    <input type="range" id="zoomSlider" min="0.1" max="1.5" step="0.1" value="0.9">
+                </div>
+                <div class="control-group">
+                    <label>Force Strength:</label>
+                    <input type="range" id="forceSlider" min="-700" max="-100" step="25" value="-300">
+                </div>
+                <div class="control-group">
+                    <button id="resetBtn">Reset view</button>
+                </div>
+                <div class="control-group">
+                    <button id="refreshBtn">Refresh data</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="visualization-container">
+            <svg id="graph"></svg>
+            <div id="loading" class="loading">Loading graph data...</div>
+            <div id="error" class="error" style="display: none;">
+                <h3>Error loading graph</h3>
+                <p id="errorMessage"></p>
+                <button onclick="loadGraphData()">Retry</button>
+            </div>
+            <div id="infoPanel" class="info-panel">
+                <h3 id="infoTitle"></h3>
+                <div id="infoContent"></div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+{% block scripts %}
+    <script>
+        // Graph visualization variables
+        let svg, g, simulation, nodes, links;
+        let width, height;
+        let zoom;
+        let selectedNode = null;
+
+        // Color scheme for different node types
+        const colorScale = d3.scaleOrdinal()
+            .range(['#3505F5', // Primary
+                    '#9747FF', // Secondary
+                    '#00B779', // Success
+                    '#53E5C0', // Info
+                    '#FBC353', // Warning
+                    '#FF1C54'  // Danger
+                    ]);
+        function truncateString(str, no_words) {
+            l_str = str.split(" ");
+            if (l_str.length > no_words) {
+                return l_str.splice(0,no_words).join(" ") + "...";
+            }
+            return l_str.splice(0,no_words).join(" ");
+        }
+
+        function initializeVisualization() {
+            // Set up SVG dimensions
+            const container = document.getElementById('graph').parentElement;
+            width = container.clientWidth;
+            height = container.clientHeight;
+
+            svg = d3.select('#graph')
+                .attr('width', width)
+                .attr('height', height);
+
+            // Create zoom behavior
+            zoom = d3.zoom()
+                .scaleExtent([0.1, 5])
+                .on('zoom', (event) => {
+                    g.attr('transform', event.transform);
+                    document.getElementById('zoomSlider').value = event.transform.k;
+                });
+
+            svg.call(zoom);
+
+            // Add click handler to clear selections when clicking on empty space
+            svg.on('click', function(event) {
+                if (event.target === this) {
+                    clearSelections();
+                    document.getElementById('infoPanel').style.display = 'none';
+                }
+            });
+
+            // Create main group for zoomable content
+            g = svg.append('g');
+
+            // Initialize force simulation
+            simulation = d3.forceSimulation()
+                .force('link', d3.forceLink().id(d => d.id).distance(300))
+                .force('charge', d3.forceManyBody().strength(-400))
+                .force('center', d3.forceCenter(width / 2, height / 2))
+                .force('collision', d3.forceCollide().radius(75));
+
+            // Set up controls
+            setupControls();
+        }
+
+        function setupControls() {
+            // Zoom slider
+            document.getElementById('zoomSlider').addEventListener('input', (e) => {
+                const scale = parseFloat(e.target.value);
+                svg.transition().duration(300).call(
+                    zoom.transform,
+                    d3.zoomIdentity.translate(width/2, height/2).scale(scale).translate(-width/2, -height/2)
+                );
+            });
+
+            // Force strength slider
+            document.getElementById('forceSlider').addEventListener('input', (e) => {
+                const strength = parseInt(e.target.value);
+                simulation.force('charge').strength(strength);
+                simulation.alpha(0.3).restart();
+            });
+
+            // Reset button
+            document.getElementById('resetBtn').addEventListener('click', () => {
+                clearSelections();
+                svg.transition().duration(750).call(
+                    zoom.transform,
+                    d3.zoomIdentity
+                );
+                document.getElementById('zoomSlider').value = 1;
+            });
+
+            // Refresh button
+            document.getElementById('refreshBtn').addEventListener('click', loadGraphData);
+        }
+
+        function loadGraphData() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('error').style.display = 'none';
+
+            fetch('{% url "graph_data" %}')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    document.getElementById('loading').style.display = 'none';
+                    if (data.error) {
+                        throw new Error(data.message || 'Unknown error occurred');
+                    }
+                    renderGraph(data);
+                })
+                .catch(error => {
+                    console.error('Error loading graph data:', error);
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('error').style.display = 'block';
+                    document.getElementById('errorMessage').textContent = error.message;
+                });
+        }
+
+        function renderGraph(data) {
+            nodes = data.nodes;
+            links = data.edges;
+
+            // Clear existing graph
+            g.selectAll('*').remove();
+
+            // Create links
+            const link = g.append('g')
+                .selectAll('line')
+                .data(links)
+                .enter()
+                .append('line')
+                .attr('class', 'link')
+                .attr('stroke', '#343a40')
+                .attr('stroke-width', 2);
+
+            // Create link labels
+            const linkLabel = g.append('g')
+                .selectAll('text')
+                .data(links)
+                .enter()
+                .append('text')
+                .attr('class', 'edge-label')
+                .text(d => d.name);
+
+            // Create nodes
+            const node = g.append('g')
+                .selectAll('circle')
+                .data(nodes)
+                .enter()
+                .append('circle')
+                .attr('class', 'node')
+                .attr('r', 20)
+                .attr('fill', d => colorScale(d.label))
+                .attr('stroke', 'white')
+                .attr('stroke-width', 2)
+                .call(d3.drag()
+                    .on('start', dragstarted)
+                    .on('drag', dragged)
+                    .on('end', dragended))
+                .on('click', function(event, d) {
+                    selectNode(d, this);
+                    showNodeInfo(event, d);
+                })
+                .on('mouseover', function(event, d) {
+                    d3.select(this).classed('highlighted', true);
+                })
+                .on('mouseout', function(event, d) {
+                    d3.select(this).classed('highlighted', false);
+                });
+
+            // Create node labels
+            const nodeLabel = g.append('g')
+                .selectAll('text')
+                .data(nodes)
+                .enter()
+                .append('text')
+                .attr('class', 'node-label')
+                .text(d => truncateString(d.name, 6))
+                .style('font-size', '12px');
+
+            // Update simulation
+            simulation.nodes(nodes);
+            simulation.force('link').links(links);
+
+            simulation.on('tick', () => {
+                link
+                    .attr('x1', d => d.source.x)
+                    .attr('y1', d => d.source.y)
+                    .attr('x2', d => d.target.x)
+                    .attr('y2', d => d.target.y);
+
+                linkLabel
+                    .attr('x', d => (d.source.x + d.target.x) / 2)
+                    .attr('y', d => (d.source.y + d.target.y) / 2);
+
+                node
+                    .attr('cx', d => d.x)
+                    .attr('cy', d => d.y);
+
+                nodeLabel
+                    .attr('x', d => d.x)
+                    .attr('y', d => d.y + 35);
+            });
+
+            simulation.alpha(1).restart();
+        }
+
+        function selectNode(nodeData, nodeElement) {
+            // Clear previous selections
+            clearSelections();
+            
+            selectedNode = nodeData;
+            
+            // Highlight selected node
+            d3.select(nodeElement).classed('highlighted-node', true);
+            
+            // Find and highlight connected edges and nodes
+            const connectedEdges = links.filter(link => 
+                link.source.id === nodeData.id || link.target.id === nodeData.id
+            );
+            
+            const connectedNodeIds = new Set();
+            connectedEdges.forEach(link => {
+                if (link.source.id === nodeData.id) {
+                    connectedNodeIds.add(link.target.id);
+                } else {
+                    connectedNodeIds.add(link.source.id);
+                }
+            });
+            
+            // Highlight connected edges
+            g.selectAll('line')
+                .classed('highlighted-edge', d => 
+                    d.source.id === nodeData.id || d.target.id === nodeData.id
+                );
+            
+            // Highlight connected nodes
+            g.selectAll('circle')
+                .classed('connected-node', d => connectedNodeIds.has(d.id));
+        }
+
+        function clearSelections() {
+            selectedNode = null;
+            g.selectAll('circle')
+                .classed('highlighted-node', false)
+                .classed('connected-node', false);
+            g.selectAll('line')
+                .classed('highlighted-edge', false);
+        }
+
+        function showNodeInfo(event, d) {
+            const panel = document.getElementById('infoPanel');
+            const title = document.getElementById('infoTitle');
+            const content = document.getElementById('infoContent');
+
+            title.textContent = d.name;
+            
+            let html = `<p><strong>Type:</strong> ${d.label}</p>`;
+            html += `<p><strong>ID:</strong> ${d.id}</p>`;
+            
+            if (d.labels && d.labels.length > 1) {
+                html += `<p><strong>Labels:</strong> ${d.labels.join(', ')}</p>`;
+            }
+            
+            if (d.properties && Object.keys(d.properties).length > 0) {
+                html += '<p><strong>Properties:</strong></p>';
+                for (const [key, value] of Object.entries(d.properties)) {
+                    if (key !== 'name' && key !== 'title' && key !== 'id') {
+                        html += `<p style="margin-left: 15px;"><em>${key.charAt(0).toUpperCase() + key.slice(1)}:</em> ${value}</p>`;
+                    }
+                }
+            }
+
+            content.innerHTML = html;
+            panel.style.display = 'block';
+
+            // Hide panel after 30 seconds
+            /* setTimeout(() => {
+                panel.style.display = 'none';
+            }, 30000); */
+        }
+
+        function dragstarted(event, d) {
+            if (!event.active) simulation.alphaTarget(0.3).restart();
+            d.fx = d.x;
+            d.fy = d.y;
+        }
+
+        function dragged(event, d) {
+            d.fx = event.x;
+            d.fy = event.y;
+        }
+
+        function dragended(event, d) {
+            if (!event.active) simulation.alphaTarget(0);
+            d.fx = null;
+            d.fy = null;
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            const container = document.getElementById('graph').parentElement;
+            width = container.clientWidth;
+            height = container.clientHeight;
+            
+            svg.attr('width', width).attr('height', height);
+            simulation.force('center', d3.forceCenter(width / 2, height / 2));
+            simulation.alpha(0.3).restart();
+        });
+
+        // Initialize and load data
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeVisualization();
+            loadGraphData();
+        });
+    </script>
+{%endblock%}

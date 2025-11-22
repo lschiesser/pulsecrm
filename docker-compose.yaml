@@ -1,0 +1,65 @@
+services:
+  web:
+    build:
+      context: .
+    volumes:
+      - static:/pulsehub/staticfiles
+      - media:/pulsehub/media
+      - migrations:/pulsehub/app/migrations
+    command: gunicorn pulsehub.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 300
+    env_file:
+      - ./.env.prod
+    depends_on:
+      - db
+    restart: unless-stopped
+  db:
+    image: mysql
+    volumes:
+      - db_data:/var/lib/mysql
+    env_file:
+      - ./.env.prod
+    restart: unless-stopped
+  postgresql:
+    image: pgvector/pgvector:pg18-trixie
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    env_file:
+      - ./.env.prod
+    restart: unless-stopped
+  nginx:
+    image: nginx:latest
+    ports:
+      - 6001:6001
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - static:/pulsehub/staticfiles
+      - media:/pulsehub/media
+    depends_on:
+      - web
+    restart: unless-stopped
+  memgraph:
+    image: memgraph/memgraph-mage
+    volumes:
+      - mg_lib:/var/lib/memgraph
+      - mg_log:/var/log/memgraph
+    ports:
+      - "7687:7687"
+      - "7444:7444"
+    env_file:
+      ./.env.memgraph
+    healthcheck:
+      test: ["CMD-SHELL", "echo 'RETURN 0;' | mgconsole || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 0s
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  static:
+  media:
+  migrations:
+  mg_lib:
+  mg_log:
+  pg_data:

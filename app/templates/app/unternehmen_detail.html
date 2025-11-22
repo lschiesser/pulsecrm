@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}{{unternehmen.name}}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container py-5">
+        <div class="row">
+            <div class="col col-lg-8">
+                <h3>{{unternehmen.name}}</h3>
+            </div>
+            <div class="col text-end">
+                <a href="{% url 'unternehmen_edit' pk=unternehmen.id %}" class="btn btn-warning" role="button">Edit</a>
+                {% if request.user.is_staff %}
+                <a href="{% url 'unternehmen_delete' pk=unternehmen.id %}" class="btn btn-danger" role="button">Delete</a>
+                {%endif%}
+            </div>
+        </div>
+        <div class="row">
+            <div>
+                {% for tag in unternehmen.tags.all %}
+                <span class="badge text-bg-secondary">{{tag}}</span>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="row mt-3">
+            <div class="col col-md-7">
+                <p><strong>Company size:</strong> {{unternehmen.get_size_display}}</p>
+                <p><strong>Industry:</strong> {{unternehmen.branche.all|join:', ' }}</p>
+                <p class="mb-1"><strong>Address:</strong></p>
+                <p>{{ unternehmen.address|linebreaksbr }}</p>
+                <p><strong>Website:</strong> <a href="{{unternehmen.website}}">{{unternehmen.website}}</a></p>
+            </div>
+            <div class="col col-md-5">
+                <p class="fw-bold mb-1">Remarks:</p>
+                <p>{{unternehmen.beschreibung | linebreaksbr }}</p>
+            </div>
+        </div>
+    </div>
+</section>
+<div class="container">
+    <div class="row">
+        <div class="col-10">
+        <h4>People</h4>
+        </div>
+        <div class="col d-flex text-end">
+            <a href="{% url 'person_create' %}" class="btn btn-sm btn-info"><i class="fa fa-plus"></i></a>
+        <div class="dropdown">
+            <button class="btn btn-info btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                aria-expanded="false">
+                <i class="fa fa-download"></i>
+            </button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="{% url 'unternehmen_export' pk=unternehmen.id %}">Export contacts</a></li>
+                <li><a class="dropdown-item" href="{% url 'unternehmen_export' pk=unternehmen.id %}?format=o">Export contacts (Outlook)</a>
+                </li>
+            </ul>
+        </div>
+        </div>
+    </div>
+    <div class="row gy-4 row-cols-1 row-cols-md-2 row-cols-lg-3 mt-3">
+        {% for person in personen %}
+        <div class="col">
+            <div class="card border-0 shadow-none">
+                <div class="card-body d-flex align-items-center p-0">
+                    <div>
+                        <h5 class="fw-bold text-primary mb-0 brighter">{{person}}</h5>
+                        <p class="text-muted mb-1">{{person.unternehmen}}</p>
+                        <p class="mb-0">{{person.mail}}</p>
+                        <p>Last contacted: {{ person.last_contacted|date:"SHORT_DATE_FORMAT" }}</p><a class="btn btn-outline-secondary btn-sm"
+                            role="button" href="{{person.get_absolute_url}}">More</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

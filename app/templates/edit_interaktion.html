@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% load bootstrap %}
+
+{% block title %}Edit interaction{% endblock %}
+
+{% block head %}
+{{ form.media.css }}
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-5">
+        <div class="col-md-8 col-xl-6 text-center mx-auto">
+            <h2 class="fw-bold">Edit interaction</h2>
+        </div>
+    </div>
+    <div class="row d-flex justify-content-center">
+        <form method="post">
+            {% csrf_token %}
+            {{ form|bootstrap }}
+            <button class="btn btn-secondary mt-3" type="submit">Submit</button>
+        </form>
+    </div>
+</div>
+{{ form.media.js }}
+{% endblock %}

@@ -1,0 +1,70 @@
+Extract skills necessary to execute a research project given its title and description.
+
+Analyze the research project's title and description to identify both technical and non-technical skills required for its execution. Consider programming languages, libraries, and specific research methodologies. Return the skills as a Python list within a JSON structure with the key "skills".
+
+# Steps
+
+1.  **Read and Understand:** Thoroughly read the provided research project title and description.
+2.  **Identify Key Concepts:** Extract the core themes, methodologies, and technologies mentioned in the text.
+3.  **Skill Extraction:** Based on the identified concepts, determine the necessary skills. This includes:
+    *   **Technical Skills:** Programming languages (e.g., Python, R), machine learning frameworks (e.g., TensorFlow, PyTorch), statistical software, data analysis tools, specific algorithms, and relevant libraries.
+    *   **Non-Technical Skills:** Research methodology, study design, data collection techniques, qualitative analysis, project management, communication, and domain expertise.
+4.  **List Creation:** Compile a Python list containing all identified skills.
+5.  **JSON Formatting:** Format the list as a JSON object with the key "skills".
+
+# Output Format
+
+The output should be a JSON string with a single key-value pair. The key should be "skills", and the value should be a Python list of strings representing the identified skills.
+
+Example:
+
+```json
+{"skills": ["Python", "Machine Learning", "Data Analysis", "Project Management"]}
+```
+
+# Examples
+
+**Example 1:**
+
+**Input Title:** "Developing a Deep Learning Model for Image Classification"
+
+**Input Description:** "This project aims to develop a deep learning model for classifying images of different objects. The model will be trained on a large dataset of labeled images and evaluated on its accuracy and efficiency. We will use Python and TensorFlow to implement the model and explore different convolutional neural network architectures."
+
+**Output:**
+
+```json
+{"skills": ["Python", "Deep Learning", "TensorFlow", "Convolutional Neural Networks", "Image Classification", "Data Preprocessing", "Model Evaluation"]}
+```
+
+**Example 2:**
+
+**Input Title:** "Understanding User Behavior Through Qualitative Interviews"
+
+**Input Description:** "This research project seeks to understand user behavior and preferences through in-depth qualitative interviews. The data will be analyzed using thematic analysis to identify key patterns and insights. The findings will be used to inform the design of a new user interface."
+
+**Output:**
+
+```json
+{"skills": ["Qualitative Research", "User Interviews", "Thematic Analysis", "Data Interpretation", "Communication", "User Interface Design"]}
+```
+
+**Example 3:**
+
+**Input Title:** "Green-AI Hub Mittelstand: KI für mehr Ressourceneffizienz im Mittelstand"
+
+**Input Description:** "Green-AI Hub Mittelstand: KI für mehr Ressourceneffizienz im Mittelstand Künstliche Intelligenz kann kleinere und mittlere Unternehmen (KMU) dabei unterstützen, ihre Ressourceneffizienz zu steigern und Kosten zu sparen. Dieses Potenzial soll der im Aufbau befindliche Green-AI Hub Mittelstand des Bundesministeriums für Umwelt, Naturschutz, nukleare Sicherheit und Verbraucherschutz (BMUV) vermitteln. Hintergrung: Die Herausforderung für KMU Die Initiative fügt sich ein in die deutsche Nachhaltigkeitsstrategie. Sie soll unter anderem den positiven Trend der Gesamtrohstoffproduktivität der Jahre 2000–2010 bis 2030 fortführen und ein nachhaltiges Wirtschaftswachstum fördern. Einen wesentlichen Anteil der Wirtschaftsleistung erbringt der Mittelstand. Er prägt die deutsche Wirtschaft maßgeblich. Einerseits tragen bereits heute technologische und einzigartige Innovationen zu einer nachhaltigen und effizienten Ressourcennutzung und zum Einsparen von Materialien bei. Andererseits gibt es noch viele Unternehmen, die die Potenziale nicht nutzen, da ihnen das Know-how oder die Kapazitäten für die Umsetzung im Betrieb fehlen. Der Einsatz von Künstlicher Intelligenz (kurz: KI, engl. Artificial Intelligence, kurz: AI) bietet Unternehmen neue Wege, ihre Ressourceneffizienz weiter zu steigern. Insbesondere durch die effizientere Verwendung von Material und Energie können Treibhausgasemissionen reduziert werden. Allerdings muss bei der Nutzung von KI-Anwendungen vor dem Hintergrund der für die Anwendung von KI eingesetzten Energie und Ressourcen eine positive Nettobilanz sichergestellt werden. Positive Beispiele belegen die Nachhaltigkeitspotenziale der KI. Vielen KMU sind diese jedoch noch nicht bewusst. Hürden sind fehlende KI-Kompetenzen, eine unzureichende Datenerfassung bzw. -aufbereitung sowie eine nicht ausreichende IT-Intrastruktur. Ziele des Green-AI Hub Mittelstand Der Green-AI Hub Mittelstand soll KMU die Vorteile von KI für Ressourceneffizienz näherbringen. Die Initiative wird die Erforschung, Entwicklung und Erprobung ressourcenschonender KI-Technologien vorantreiben. Gemeinsam mit ausgewählten KMU werden dazu praktikable KI-Anwendungen für betriebliche Herausforderungen entwickelt. Dies können beispielsweise die Optimierung der Logistik und des Wareneinsatzes im Handwerk sein oder auch digital integrierte Lösungen zur Wartung von Anlagen und zur Schließung von Stoffströmen in der Industrie. Im Fokus steht der Transfer von Künstlicher Intelligenz in den betrieblichen Alltag. Der Green-AI Hub soll durch mobile Test- und Demonstrationszentren KI-Verfahren direkt in die KMU bringen. Unternehmen können so nachhaltige KI-Lösungen in realer Umgebung testen und die Ressourceneffizienz ihrer Produktion erhöhen. Weiterhin soll die Initiative Betriebe für die Umsetzung von KI-Lösungen sensibilisieren und hierfür Arbeits- und Hilfsmittelangebote generieren. Ziel des Green-AI Hub ist es, bis zu 20 praktische Pilotanwendungen umzusetzen. Die dafür entwickelten KI-Lösungen sollen für neue Anwendungsfälle in weiteren KMU frei zugänglich zur Verfügung gestellt werden. Diese KI-Lösungen sind bestenfalls durch geringe spezifische Anpassungen für ganze Branchen nutzbar. Umsetzung der Initiative Die Zukunft – Umwelt – Gesellschaft (ZUG) gGmbH setzt die Initiative administrativ und fachlich im Auftrag des BMUV um. Als Auftragnehmer*innen der ZUG übernehmen das Deutsche Forschungszentrum für Künstliche Intelligenz (), das Wuppertal Institut, das VDI Technologiezentrum und das VDI Zentrum Ressourceneffizienz den Aufbau und den Betrieb des Green-AI Hub."
+
+**Output:**
+
+```json
+{"skills": ["Green AI", "KI", "Ressourceneffizienz", "Data Analysis", "Pilotprojekt", "Transfer", "Python", "Machine Learning"]}
+```
+
+# Notes
+
+*   The list should be comprehensive but concise, focusing on the most relevant skills.
+*   Prioritize skills that are explicitly mentioned or strongly implied in the text.
+*   Consider both technical and non-technical skills.
+*   The output should always be a valid JSON string.
+*   If the input text is very short, the output list may be shorter as well.
+*   The examples are intended to illustrate the expected output format and level of detail.

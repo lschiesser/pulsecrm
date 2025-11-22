@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}VCard Scanner{% endblock %}
+
+{% load bootstrap %}
+
+{% block header %}
+{{ person_form.media }}
+{% if unternehmen_form %}
+  {{ unternehmen_form.media }}
+{% endif %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Re-initialize all select2 widgets (for django-select2)
+    var selects = document.querySelectorAll('select.django-select2');
+    selects.forEach(function(sel) {
+      if (typeof $(sel).select2 === 'function') {
+        $(sel).select2();
+      }
+    });
+  });
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+<h2>Process business card</h2>
+
+<div class="mb-5 mt-3">
+<form method="post" class="row mb-3" action="{% url 'scan_process' %}">
+  {% csrf_token %}
+  <div class="col-lg-6">
+  <h3>Personal data</h3>
+  {{ person_form|bootstrap }}
+  </div>
+  <div class="col-lg-6">
+  {% if unternehmen_form %}
+    <h3>Create new company</h3>
+    {{ unternehmen_form|bootstrap }}
+    <input type="hidden" name="unternehmen_form_submitted" value="1">
+  {% elif unternehmen %}
+    <input type="hidden" name="unternehmen_id" value="{{ unternehmen.pk }}">
+    <p>Company found: {{ unternehmen.name }}</p>
+    <p>Address: {{unternehmen.address }}</p>
+  {% endif %}
+  </div>
+  <button type="submit" class="mt-3 btn btn-primary col-lg-3">Save</button>
+</form>
+</div>
+<div class="row">
+  {% if info %}
+    <p><strong>Extracted data:</strong></p>
+    <ul>
+      <li>First name: {{ info.first_name }}</li>
+      <li>Last name: {{ info.last_name }}</li>
+      <li>E-mail: {{ info.email }}</li>
+      <li>Phone: {{ info.phone }}</li>
+      <li>Position: {{ info.position }}</li>
+      <li>Company: {{ info.company_name }}</li>
+    </ul>
+  {% endif %}
+</div>
+</div>
+{% endblock %}

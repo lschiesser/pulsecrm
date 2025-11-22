@@ -1,0 +1,75 @@
+{% extends 'kg_base.html' %}
+
+{% load static %}
+
+{% block title %}Pulse KG Home{% endblock %}
+
+{% block header %}
+<link rel="stylesheet" href="{% static 'css/kg_home.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-5 text-center">
+        <h1 class="fw-bold text-success">Pulse KG</h1>
+        <h5 class="fw-bold text-primary">The Pulse People Graph</h3>
+        <p>The Pulse People Graph is a platform that bundles information from different areas in order to network researchers and their expertise in the research area. It creates connections between people, their skills and their current activities.</p>
+    </div>
+    <section class="offer-section position-relative">
+        <div class="container">
+            <div class="row justify-content-center g-4">
+                <div class="col-md-4">
+                    <div class="offer-card h-100">
+                        <div class="offer-icon">
+                            <i class="fa fa-comment-dots text-white"></i> <!-- Can replace with SVG/icon -->
+                        </div>
+                        <div class="offer-title">GraphChat</div>
+                        <div class="offer-desc">
+                            GraphChat gives you the opportunity to chat with the people graph for the research area. 
+                        </div>
+                        <a href="{% url 'chat' %}">
+                        <div class="offer-link">
+                            <i class="fa fa-chevron-right fa-xs text-white"></i>
+                        </div>
+                        </a>
+                    </div>
+                </div>
+                <!-- Creative Activities -->
+                <div class="col-md-4">
+                    <div class="offer-card h-100">
+                        <div class="offer-icon">
+                            <i class="fa fa-dna text-white"></i> <!-- Lightbulb emoji as placeholder -->
+                        </div>
+                        <div class="offer-title">GraphView</div>
+                        <div class="offer-desc">
+                            View the entire People Graph and discover new information about you and your colleagues.
+                        </div>
+                        <a href="{% url 'graph' %}">
+                        <div class="offer-link">
+                            <i class="fa fa-chevron-right fa-xs text-white"></i>
+                        </div>
+                        </a>
+                    </div>
+                </div>
+                <!-- Interactive Games -->
+                <div class="col-md-4">
+                    <div class="offer-card h-100">
+                        <div class="offer-icon">
+                            <i class="fa fa-fingerprint text-white"></i> <!-- Gamepad emoji as placeholder -->
+                        </div>
+                        <div class="offer-title">My data</div>
+                        <div class="offer-desc">
+                            Get an overview of data about yourself in the People Graph and edit it.
+                        </div>
+                        <a href="{% url 'dashboard' %}">
+                        <div class="offer-link">
+                            <i class="fa fa-chevron-right fa-xs text-white"></i>
+                        </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Industries{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-5">
+        <div class="col-md-8 col-xl-6 text-center mx-auto">
+            <h2 class="fw-bold">Industries</h2>
+        </div>
+    </div>
+    <div class="row text-end">
+        <div class="col-10"></div>
+        <div class="col">
+            <a href="{% url 'branchen_create' %}" class="btn btn-sm btn-warning" role="button"><i
+                    class="fa fa-plus"></i></a>
+        </div>
+    </div>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-md-3 gy-4 mx-auto" style="max-width: 900px;">
+        {% if branche_list %}
+        {% for branche in branche_list %}
+        <div class="col">
+            <div class="card border-0 shadow-none">
+                <div class="card-body d-flex align-items-center p-0">
+                    <div>
+                        <h5 class="fw-bold text-primary mb-0 brighter"><a class="text-primary brighter" href="{{branche.get_absolute_url}}">{{branche.name}}</a></h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {%endif%}
+    </div>
+</div>
+{% endblock %}

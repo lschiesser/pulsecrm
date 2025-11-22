@@ -1,0 +1,123 @@
+{% extends 'kg_base.html' %}
+
+{% block title %}Manage repositories - {{ person_name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-plus me-2"></i>Join an existing repository</h5>
+            </div>
+            <div class="card-body">
+                {% if available_projects_count > 0 %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="{{ form.project.id_for_label }}" class="form-label">Select Repository</label>
+                            {{ form.project }}
+                            <small class="form-text text-muted">Choose {{ available_projects_count }} Repository{{ available_projects_count|pluralize }}.</small>
+                        </div>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-plus me-2"></i>Join repository
+                        </button>
+                    </form>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        You are already connected to all available repositories or there are no repositories in the system yet.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Add a card for creating new projects (admin function) -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Is a repository missing?</h6>
+            </div>
+            <div class="card-body">
+                <p class="small text-muted mb-2">
+                    You can create a new repository here.
+                </p>
+                <a href="{% url 'generate_skills' article_type='repo' %}" role="btn" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-plus"></i> Create repository
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-code-branch me-2"></i>Your repositories</h5>
+            </div>
+            <div class="card-body">
+                {% if repositories %}
+                    {% for repo in repositories %}
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h6 class="card-title">
+                                            {% if repo.url %}
+                                                <a href="{{ repo.url }}" target="_blank">{{ repo.name }} <i class="fas fa-external-link-alt"></i></a>
+                                            {% else %}
+                                                {{ repo.name }}
+                                            {% endif %}
+                                        </h6>
+                                        {% if repo.description %}
+                                            <p class="card-text text-muted">{{ repo.description }}</p>
+                                        {% endif %}
+                                        {% if repo.url %}
+                                            <small class="text-muted">{{ repo.url }}</small>
+                                        {% endif %}
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-danger remove-repository" 
+                                            data-repo-name="{{ repo.name }}">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">There are no repositories added yet. Add your first repository using the form on the left.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to the dashboard
+    </a>
+</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    $('.remove-repository').click(function() {
+        if (confirm('Are you sure you want to remove this repository?')) {
+            var repoName = $(this).data('repo-name');
+            var button = $(this);
+            
+            $.post('{% url "remove_repo" %}', {
+                'repo_name': repoName,
+                'csrfmiddlewaretoken': $('[name=csrfmiddlewaretoken]').val()
+            }, function(data) {
+                if (data.success) {
+                    button.closest('.card').fadeOut();
+                } else {
+                    alert('Error removing repository: ' + data.error);
+                }
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

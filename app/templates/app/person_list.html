@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Contacts{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4 mb-lg-5">
+        <div class="col-md-8 col-xl-6 text-center mx-auto">
+            <h3 class="fw-bold">Contacts</h3>
+        </div>
+    </div>
+    <div class="row text-end">
+        <div class="col-9"></div>
+        <div class="col d-flex">
+            <a href="{% url 'person_create' %}" class="btn btn-sm btn-warning" role="button"><i class="fa fa-plus"></i></a>
+            <a href="{% url 'scan' %}" class="btn btn-sm btn-warning" role="button"><i class="fa fa-address-card"></i></a>
+            <div class="dropdown">
+                <button class="btn btn-warning btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fa fa-download"></i>
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{% url 'person_export' %}">Export all contacts</a></li>
+                    <li><a class="dropdown-item" href="{% url 'person_export' %}?format=o">Export all contacts (Outlook)</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="row gy-4 row-cols-1 row-cols-md-2 row-cols-lg-3">
+        {% if person_list %}
+        {% for person in person_list %}
+        <div class="col">
+            <div class="card border-0 shadow-none">
+                <div class="card-body d-flex align-items-center px-3 py-5">
+                    <div>
+                        <h5 class="fw-bold text-primary mb-0 brighter">{{person}}</h5>
+                        <p class="text-muted mb-1">{{person.unternehmen}}</p>
+                        <p class="mb-0">{{person.email}}</p>
+                        <p>Last contacted: {{ person.last_contacted|date:"SHORT_DATE_FORMAT" }}</p>
+                        <a class="btn btn-outline-secondary btn-sm"
+                            role="button" href="{{ person.get_absolute_url }}">More</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

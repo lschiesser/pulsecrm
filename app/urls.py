@@ -1,0 +1,41 @@
+from django.urls import path, include
+from . import views
+from .autocomplete import PersonAutocomplete, UserAutocomplete
+
+urlpatterns = [
+    path("", views.home, name="home"),
+    path("personen/", views.PersonListView.as_view(), name="person_list"),
+    path("personen/export", views.export_kontakte, name="person_export"),
+    path("person/create", views.PersonCreateView.as_view(), name="person_create"),
+    path("person/<int:pk>", views.PersonDetailView.as_view(), name="person_detail"),
+    path("person/<int:pk>/edit", views.PersonEditView.as_view(), name="person_edit"),
+    path("person/<int:pk>/delete", views.PersonDeleteView.as_view(),name="person_delete"),
+    path("unternehmen/", views.UnternehmenListView.as_view(), name="unternehmen_list"),
+    path("unternehmen/create", views.UnternehmenCreateView.as_view(), name="unternehmen_create"),
+    path("unternehmen/<int:pk>", views.UnternehmenDetailView.as_view(), name="unternehmen_detail"),
+    path("unternehmen/<int:pk>/edit", views.UnternehmenUpdateView.as_view(), name="unternehmen_edit"),
+    path("unternehmen/<int:pk>/export", views.export_angestellte, name="unternehmen_export"),
+    path("unternehmen/<int:pk>/delete", views.UnternehmenDeleteView.as_view(), name="unternehmen_delete"),
+    path("branchen/", views.BranchenListView.as_view(), name="branchen_list"),
+    path("branchen/create", views.BranchenCreateView.as_view(), name="branchen_create"),
+    path("branchen/<int:pk>", views.BranchenDetailView.as_view(), name="branchen_detail"),
+    path("branchen/<int:pk>/edit", views.BrancheEditView.as_view(), name="branchen_edit"),
+    path("branchen/<int:pk>/delete", views.BranchenDeleteView.as_view(), name="branchen_delete"),
+    path("interaktion/", views.InteraktionListView.as_view(), name="interaktion_list"),
+    path("interaktion/<int:pk>", views.InteraktionDetailView.as_view(), name="interaktion_detail"),
+    path('interaktion/<int:pk>/edit', views.edit_interaktion, name="interaktion_edit"),
+    path('interaktion/<int:pk>/delete', views.InteraktionDeleteView.as_view(), name="interaktion_delete"),
+    path("interaktion/create", views.create_interaktion, name="interaktion_create"),
+    path("user/", views.UserListView.as_view(), name="user_list"),
+    path("user/<int:pk>", views.UserDetailView.as_view(), name="user_detail"),
+    path("user/create", views.UserCreationView.as_view(), name="user_create"),
+    path("user/<int:pk>/edit", views.UserUpdateView.as_view(), name="user_edit"),
+    path("profile/", views.profile, name="profile"),
+    path('search/', views.search, name='search'),
+    path('accounts/password_reset/', views.CustomPasswordResetView.as_view(), name='password_reset'),
+    path("accounts/", include("django.contrib.auth.urls")),
+    path("whats_new/", views.whats_new, name="whats_new"),
+    path("get_unternehmen/", views.get_unternehmen, name="get_unternehmen"),
+    path("scan/", views.BusinessCardUploadView.as_view(), name="scan"),
+    path("scan/process/", views.BusinessCardProcessView.as_view(), name="scan_process")
+]
